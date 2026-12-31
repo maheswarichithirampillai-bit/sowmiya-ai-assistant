@@ -11,11 +11,16 @@ def chat(message, history):
     messages = [
         {
             "role": "system",
-            "content": "You are Sowmiya AI, a helpful, friendly and intelligent AI assistant."
+            "content": "You are Sowmiya AI, a helpful, friendly and intelligent AI assistant. Answer questions clearly and accurately. Support English and Tamil."
         }
     ]
 
-    messages.extend(history)
+    for item in history:
+        if item.get("role") in ["user", "assistant"]:
+            messages.append({
+                "role": item["role"],
+                "content": item["content"]
+            })
 
     messages.append({
         "role": "user",
