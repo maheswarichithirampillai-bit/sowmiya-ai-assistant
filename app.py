@@ -8,15 +8,21 @@ client = OpenAI(
 )
 
 def chat(message, history):
+    history = history or []
+
     messages = [
         {
             "role": "system",
-            "content": "You are Sowmiya AI, a helpful, friendly and intelligent AI assistant. Answer questions clearly and accurately. Support English and Tamil."
+            "content": (
+                "You are Sowmiya AI, a helpful, friendly and intelligent "
+                "AI assistant. Answer clearly and accurately. "
+                "Support English and Tamil."
+            )
         }
     ]
 
     for item in history:
-        if item.get("role") in ["user", "assistant"]:
+        if isinstance(item, dict) and item.get("role") in ["user", "assistant"]:
             messages.append({
                 "role": item["role"],
                 "content": item["content"]
@@ -27,12 +33,22 @@ def chat(message, history):
         "content": message
     })
 
-    response = client.chat.completions.create(
-        model="openai/gpt-oss-120b",
-        messages=messages
-    )
+    try:
+        response = client.chat.completions.create(
+            model="openai/gpt-oss-120b",
+            messages=messages
+        )
 
-    return response.choices[0].message.content
+        answer = response.choices[0].message.content
+
+    except Exception as e:
+        print("AI Error:", str(e))
+        answer = "Sorry! Something went wrong. Please try again."
+
+    return history + [
+        {"role": "user", "content": message},
+        {"role": "assistant", "content": answer}
+    ]
 
 
 css = """
@@ -54,22 +70,14 @@ footer {
 }
 """
 
-with gr.Blocks(
-    theme=gr.themes.Soft(
-        primary_hue="purple",
-        secondary_hue="purple",
-        neutral_hue="slate"
-    ),
-    css=css,
-    title="Sowmiya AI Assistant"
-) as demo:
+with gr.Blocks(title="Sowmiya AI Assistant") as demo:
 
     gr.Markdown("# 💜 Sowmiya AI Assistant")
     gr.Markdown("### Your friendly AI assistant")
 
     chatbot = gr.Chatbot(
         height=450,
-        layout="bubble"
+        type="messages"
     )
 
     message = gr.Textbox(
@@ -84,7 +92,7 @@ with gr.Blocks(
     send.click(
         chat,
         inputs=[message, chatbot],
-        outputs=[chatbot]
+        outputs=chatbot
     ).then(
         lambda: "",
         outputs=message
@@ -93,7 +101,7 @@ with gr.Blocks(
     message.submit(
         chat,
         inputs=[message, chatbot],
-        outputs=[chatbot]
+        outputs=chatbot
     ).then(
         lambda: "",
         outputs=message
@@ -106,5 +114,11 @@ with gr.Blocks(
 
 demo.launch(
     server_name="0.0.0.0",
-    server_port=7860
+    server_port=7860,
+    theme=gr.themes.Soft(
+        primary_hue="purple",
+        secondary_hue="purple",
+        neutral_hue="slate"
+    ),
+    css=css
 )
