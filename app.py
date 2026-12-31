@@ -35,11 +35,74 @@ def chat(message, history):
     return response.choices[0].message.content
 
 
-demo = gr.ChatInterface(
-    fn=chat,
-    title="Sowmiya AI Assistant",
-    description="Welcome! I am Sowmiya AI. How can I help you today?"
-)
+css = """
+body, .gradio-container {
+    background: #f7f2ff !important;
+}
+.gradio-container {
+    color: #392653 !important;
+}
+h1 {
+    color: #7042a5 !important;
+    text-align: center;
+}
+button {
+    border-radius: 14px !important;
+}
+footer {
+    display: none !important;
+}
+"""
+
+with gr.Blocks(
+    theme=gr.themes.Soft(
+        primary_hue="purple",
+        secondary_hue="purple",
+        neutral_hue="slate"
+    ),
+    css=css,
+    title="Sowmiya AI Assistant"
+) as demo:
+
+    gr.Markdown("# 💜 Sowmiya AI Assistant")
+    gr.Markdown("### Your friendly AI assistant")
+
+    chatbot = gr.Chatbot(
+        height=450,
+        layout="bubble"
+    )
+
+    message = gr.Textbox(
+        placeholder="Type your message here...",
+        show_label=False
+    )
+
+    with gr.Row():
+        send = gr.Button("Send 💜", variant="primary")
+        clear = gr.Button("Clear Chat")
+
+    send.click(
+        chat,
+        inputs=[message, chatbot],
+        outputs=[chatbot]
+    ).then(
+        lambda: "",
+        outputs=message
+    )
+
+    message.submit(
+        chat,
+        inputs=[message, chatbot],
+        outputs=[chatbot]
+    ).then(
+        lambda: "",
+        outputs=message
+    )
+
+    clear.click(
+        lambda: ([], ""),
+        outputs=[chatbot, message]
+    )
 
 demo.launch(
     server_name="0.0.0.0",
