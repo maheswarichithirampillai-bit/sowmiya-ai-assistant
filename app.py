@@ -12,9 +12,8 @@ def chat(message, history):
         {
             "role": "system",
             "content": (
-                "You are Sowmiya AI, a helpful, friendly and intelligent "
-                "AI assistant. Answer clearly and accurately. "
-                "Support English and Tamil."
+                "You are Sowmiya AI, a helpful and friendly AI assistant. "
+                "Answer clearly and accurately in English and Tamil."
             )
         }
     ]
@@ -43,37 +42,10 @@ def chat(message, history):
         return "Sorry! Something went wrong. Please try again."
 
 
-css = """
-body, .gradio-container {
-    background: #f7f2ff !important;
-}
-.gradio-container {
-    color: #392653 !important;
-}
-h1 {
-    color: #7042a5 !important;
-    text-align: center;
-}
-button {
-    border-radius: 14px !important;
-}
-footer {
-    display: none !important;
-}
-"""
-
 demo = gr.ChatInterface(
     fn=chat,
     title="💜 Sowmiya AI Assistant",
-    description="Your friendly AI assistant",
-    clear_btn="Clear Chat",
-    submit_btn="Send 💜",
-    css=css,
-    theme=gr.themes.Soft(
-        primary_hue="purple",
-        secondary_hue="purple",
-        neutral_hue="slate"
-    )
+    description="Welcome! I am Sowmiya AI. How can I help you today?"
 )
 
 demo.launch(
