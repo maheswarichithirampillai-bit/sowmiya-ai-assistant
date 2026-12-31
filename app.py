@@ -8,8 +8,6 @@ client = OpenAI(
 )
 
 def chat(message, history):
-    history = history or []
-
     messages = [
         {
             "role": "system",
@@ -38,17 +36,11 @@ def chat(message, history):
             model="openai/gpt-oss-120b",
             messages=messages
         )
-
-        answer = response.choices[0].message.content
+        return response.choices[0].message.content
 
     except Exception as e:
         print("AI Error:", str(e))
-        answer = "Sorry! Something went wrong. Please try again."
-
-    return history + [
-        {"role": "user", "content": message},
-        {"role": "assistant", "content": answer}
-    ]
+        return "Sorry! Something went wrong. Please try again."
 
 
 css = """
@@ -70,55 +62,21 @@ footer {
 }
 """
 
-with gr.Blocks(title="Sowmiya AI Assistant") as demo:
-
-    gr.Markdown("# 💜 Sowmiya AI Assistant")
-    gr.Markdown("### Your friendly AI assistant")
-
-    chatbot = gr.Chatbot(
-        height=450,
-        type="messages"
-    )
-
-    message = gr.Textbox(
-        placeholder="Type your message here...",
-        show_label=False
-    )
-
-    with gr.Row():
-        send = gr.Button("Send 💜", variant="primary")
-        clear = gr.Button("Clear Chat")
-
-    send.click(
-        chat,
-        inputs=[message, chatbot],
-        outputs=chatbot
-    ).then(
-        lambda: "",
-        outputs=message
-    )
-
-    message.submit(
-        chat,
-        inputs=[message, chatbot],
-        outputs=chatbot
-    ).then(
-        lambda: "",
-        outputs=message
-    )
-
-    clear.click(
-        lambda: ([], ""),
-        outputs=[chatbot, message]
-    )
-
-demo.launch(
-    server_name="0.0.0.0",
-    server_port=7860,
+demo = gr.ChatInterface(
+    fn=chat,
+    title="💜 Sowmiya AI Assistant",
+    description="Your friendly AI assistant",
+    clear_btn="Clear Chat",
+    submit_btn="Send 💜",
+    css=css,
     theme=gr.themes.Soft(
         primary_hue="purple",
         secondary_hue="purple",
         neutral_hue="slate"
-    ),
-    css=css
+    )
+)
+
+demo.launch(
+    server_name="0.0.0.0",
+    server_port=7860
 )
